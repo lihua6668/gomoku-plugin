@@ -1,0 +1,743 @@
+{
+  "format": "beecraft-project",
+  "formatVersion": 2,
+  "exportedAt": "2026-12-05T06:27:49Z",
+  "platform": "bee",
+  "project": {
+    "name": "五子棋",
+    "description": ""
+  },
+  "plugin": {
+    "name": "五子棋",
+    "author": "pzzx2015",
+    "version": "1.0.0",
+    "description": ""
+  },
+  "requirements": {
+    "goal": "保留 14 种群玩法、飞机头比赛版独立权限、群总开关和数字炸弹 2–6 人六档选择。所有活跃桌按真实机器人和群隔离，有效变化同步保存，覆盖选局、报名、私聊准备、对局、围棋数子及托管；保留玩家、桌次、棋盘、回合及隐藏答案。正常停用暂停计时，异常退出按最近检查点续计，不补发旧提醒；推送凭据和回调上下文不落盘。取消、清桌、关停及已结算桌不恢复，正式结算与删桌、统计明细同事务。更新或重装须保留插件数据目录。\n群发「大富翁」单条介绍两模式，底部并排「大富翁」「高级大富翁」按钮，分别发送「普通大富翁」「高级大富翁」，支持手输与降级；选模式才开桌，同群共桌及通用指令。报名、棋盘、结算和新明细显示模式，旧明细无模式注明。普通每人 1,200 银两、固定租金、无盖房。高级每人 10,000 局内银两，不挂欠款；买地为 0 级，停自家未抵押地自动付费升一级（含托管），最高 5 级；原价＝地价×目标等级，现金不足或满级跳过。租金＝基础租金×（等级+1）。两模式 zxb 不改：第一名 +3000，四人局第二名 +1000，其余各 −2000；计入统计及明细，不改实际余额。既有桌不切换模式；复用原棋盘和素材，不新增外部接口。\n高级局已确认：掷骰前可按地块号抵押或赎回，连地带房按「地价＋现存房屋实际建造费」的 50% 向下取整；赎回只还本金。抵押保留等级，不收费、不升级；终局净资产扣未还抵押款。付不起租且有地可押时给 60 秒，提示差额、地块号及抵押额；可押多块，不续时，足额自动付租并结束回合。主动放弃、超时或无地可押仍不足按原规则破产并清理名下地块所有状态，托管不代押。\n高级局追加四项已确认：掷骰前可拆自家未抵押地块的最高一级，退该级实际建造费的 50% 向下取整，即时降租。棋盘按 01–07、08–14、15–21、22–28 四区域划分，买齐一组内的所有可购地且均未抵押，组内升级费打八折，不叠租；旧等级按原价还原，拆房、抵押、排名按真实已付费用。落到无主地并主动跳过或买不起时，其他未破产玩家参加 30 秒公开拍卖，地价半价起拍，每次加价至少 50，现金足才可出价；最高价得地，无出价则仍无主，出价不续时；托管跳过不触发也不代出价。掷骰前可向另一位未破产玩家报价出售一块未抵押地及房，底价为地价与现存房屋实际建造费之和的一半；每次一笔，仅买家可于 30 秒内确认，现金不足不成交；拒绝、掷骰、回合结束或到期撤销，不延长回合。上述进度和剩余时间随桌保存，普通局不受影响。",
+    "trigger": "崇仁坊总开关按当前机器人和群隔离、跨重启保存。新版首次启用时确定迁移时间：能通过 Bee 的机器人入群时间确认在迁移前已加入的群默认开启；迁移后新加入的群默认关闭。无法确认入群时间的群不自动开放，由主人手动开启。仅插件主人可在目标群发送「开启崇仁坊」「关闭崇仁坊」，以实际发送者 ID 鉴权。关闭时，除主人的总开关指令外，插件在该群内不回复、不拦截任何指令，包括统计、帮助、模型、推送自检和比赛子开关；不影响其他插件。私聊中的独立飞机头权限、模型、出题、审核与题库功能保留，不能操作已关闭群的棋局。飞机头比赛版仍有独立群开关：「开启飞机头比赛版」「关闭飞机头比赛版」仅主人可群发，状态持久化，单独关闭比赛版不打断已开的比赛。总开关和比赛版子开关都开启后，仅主人、超管或主持人发「飞机头比赛版」才响应；主持人不得参赛，仅开桌主持人可开始。主人自动拥有超管权限，后台支持超管 ID。主持人、出题人、超管、主人私聊「飞机头权限」按角色显示说明；超管可添加或删除主持人／出题人，出题人及超管可私聊「飞机头出题」，超管可私聊「飞机头审核」。保留原有玩法指令和两条主人强制结束指令。",
+    "behavior": "同一机器人同一群可并行开放不同玩法的选局和报名，每种玩法最多一桌。报名有空位时余 60／40／20 秒各尝试原群主动提醒，附报名按钮及手输指令；满员待手动开始不再催报名，保留房主／主持人开局提醒。第一桌成功开始后独占本群，原子取消其他待选及报名，停止提醒并在开赛回复列出取消项；取消不结算，不影响其他群或机器人。进入私聊配题或布阵算开始，满员待手动开始不算。比赛主持模式主动私聊主持人，为双方配不同已审题或系统生成题；随机模式系统现场生成两张不同合法盘；对战模式私聊双方各为对方布阵。准备余 60／40／20 秒尝试原群 @ 该操作的人，不泄露机位、不延时，完成通知原群，超时解散不结算。正式比赛群内轮流猜格，先击落全部目标机头胜，单手超时负，查看和无效操作不延时；胜 +2000／负 −2500 计今昨统计。出题人或超管选规格、逐架布阵、预览后提交；超管可预览、命名通过、驳回及删题，可自审。普通飞机头每手 100 秒。扫雷先选模式再选尺寸；双图模式按同轮结果裁定，积分模式沿用原共盘规则，详见限制与约束。统计仍为完整单条：未确认退群者真实 @；明确退群者显示最近可用网名，仍无则用榜单序号。\n数字炸弹仅群聊，房主限 3 分钟选择初始范围：1–10、1–100、1–1000、1–10000、1–100000、1–1000000。选定才进入独立的 3 分钟报名。满 6 人自动开始；2–5 人仅房主可手动开始。开局在所选范围内等概率抽一个秘密整数，房主先猜，按报名顺序轮转。猜低提高下限，猜高降低上限，排除已猜数字；可猜范围含端点，仅余一个数也要实际猜或等超时。猜中或单手 100 秒超时为唯一败者，其余均为胜者。按实际开局人数结算：2 人败者 −2500、胜者 +2000；3 人败者沿用 −2500、胜者各 +1000；4–6 人败者 −3000、胜者各 +500（单位 zxb）。帮助、报名提示、结算和统计口径一致；一桌按一局计今昨统计，不动余额。每手余 60／40／20 秒尝试主动 @ 当前玩家。无效猜测、旁观、查看不续时。仅正式结算揭晓答案；取消、解散、主人清桌不结算。",
+    "inputsOutputs": "飞机头（普通、比赛版与私聊操作菜单）和数字炸弹的消息优先用底部按钮；已提供按钮的操作不在正文重复摆放蓝色 CMD。没有按钮或明确拒绝按钮时，交互回复可用蓝色 CMD 兜底；主动群推送沿用手输指令提示和原有降级。帮助保留未被按钮覆盖的可点击指令和操作示例；各指令均支持手输。固定操作直接发送；待填写的 ID、题名、坐标用填框指令。命令参数与命令之间支持有空格、无空格，题名内部空格保留。坐标沿用大小写和数字字母顺序兼容。菜单与对局区分普通飞机头／比赛版；15 种模型用本地棋格绘制，1 号保留原型，其余自行设计，每种 10 格、一个机头、四向旋转，支持混用和独立查看；「飞机模型」不推进对局、不延时。对战格沿用落空白、机身蓝、机头红、末手红框。开赛前不得公开答案；群内对战仅展示已猜格和进度，正式结算才揭晓。保留已有消息降级、后台棋局标题、统计单条及动态绘图约定。\n数字炸弹指令：数字炸弹、加入数字炸弹、开始数字炸弹、取消数字炸弹、查看数字炸弹、数字炸弹帮助、猜数字42／猜数字 42，不拦截裸数字。使用古风红金数字机关主题：报名、对局、结算复用一张 AI 背景（已生成，120 积分），有效区间、倒计时、上一猜和结算答案用本地动态文字与区间条，适配手机阅读。猜数字按钮只填输入框，不替玩家发送；回合与提醒真实 @ 当前玩家。\n群聊「崇仁坊明细」「昨日明细」，按北京时间结算日期查询当前机器人当前群的今日／昨日正式结算逐局明细，与统计口径一致。和局计入并显示 0，取消、弃局、清桌和未结算局不列；不改变原游戏结算消息、累计统计和实际余额。逐局数据跨重启保留今昨，按玩法分组，同玩法按结算先后编号；升级前只有汇总而没有逐局数据的部分不倒推，有历史汇总缺少明细时明确提示。Markdown 标题分别为「崇仁坊明细」「昨日明细」，摘要展示所列对局最早开局到最晚结算的北京时间、总局数及去重参与人数；没有记录则显示查询日期和 0 局、0 人。局标题加粗（如「五子棋1」），每位参赛者单独一行，依次显示现有头像、真实 @ 和带符号的本局 zxb 得失；已确认退群沿用统计的昵称／序号降级，头像失败不阻断正文，也不裸露 @ 协议片段。报告末尾列出没有对局明细的玩法，再放两行按钮：第一行「崇仁坊明细」「崇仁坊统计」，第二行「昨日明细」「昨日统计」。先尝试将完整报告发成一条 Markdown，不预先分页；只有平台明确拒绝消息长度时，才在局与局之间自动分段、按顺序发出，不设页码或翻页按钮，不主动截掉明细，标题只放第一段，四个按钮只放最后一段；有按钮时不重复蓝色 CMD。关闭崇仁坊的群保持静默。复用已有头像能力，不生成收费图片。",
+    "constraints": "按真实机器人、群及发送者 ID 隔离和鉴权。显式群开关优先于迁移默认值并跨重启保存。主人关闭只清理当前机器人当前群的待选、报名、配题、布阵及对局，停止提醒，不判胜负、不结算，保留已结算统计、角色、题库、独立出题草稿及比赛版子开关；旧按钮不能恢复旧桌。各玩法可并行选局报名，每机器人每群仅一桌可进入正式准备、对局、数子或托管。主人清桌覆盖权限范围内的全部待选、报名和进行中桌。飞机头角色和题库按机器人隔离、跨群共享、跨重启保留；私聊多局需消歧，不泄露棋盘；布阵不得重叠或越界，随机生成保证两张实际盘不同。活跃棋桌单独保存，不受今昨数据清理影响；结算已提交的只记一次；旧榜无局数或昵称不得伪造；任何 zxb 不改变实际余额。飞机头、扫雷、数字炸弹复用现有素材，不新增付费图片。Windows 32 位编译与 Bee 真机验收分开。\n扫雷先由发起人选双图／积分，再选 10×10（12 雷）或 15×15（28 雷）并开放报名。积分模式沿用共盘计分；双图双方各翻不同雷位盘，各自首翻安全，房主先翻，每人一次有效翻格为一轮。先手踩雷后允许后手完成本轮；同轮一方踩雷则其负、双方踩雷则和；无人踩雷时比较扫完安全格，同轮都扫完判和。超时和认输按原规则判负。结算前不显示未翻雷位，胜 +2000、负 −2500、和 0，计入今昨统计及明细。"
+  },
+  "version": {
+    "number": 70,
+    "origin": "agent",
+    "createdAt": "2026-12-04T13:33:53.928809Z",
+    "sdkGeneration": "sdk-4300095e863a5db320b0d70c37c38e15097d97f615f2eeb48e5c2b190951c206"
+  },
+  "sourceFiles": [
+    {
+      "path": "board_specs.go",
+      "sha256": "0609a027d29489bb398aab22956b476e0138c8b66c208eba8c826f52b297dd56",
+      "sizeBytes": 5569
+    },
+    {
+      "path": "bomb_game.go",
+      "sha256": "4190d0059f4117a062c584e840932eaa671ba1a9c5e4faf338bae08aa9224588",
+      "sizeBytes": 7531
+    },
+    {
+      "path": "bomb_panel.go",
+      "sha256": "15e8f8782338cf994a65cafcbd544f78e2e862181c2310fead0fc13a084e5f79",
+      "sizeBytes": 5513
+    },
+    {
+      "path": "drink_art.go",
+      "sha256": "22427c77f3a4fda085fa5e5618599ac874d88559fa5bb8da882f4e867ea539ea",
+      "sizeBytes": 820
+    },
+    {
+      "path": "drink_challenge.go",
+      "sha256": "ac404b72988e497494601945d1fb35a9ef1b02c3d800f2e7fbbf3f4e8a70cac7",
+      "sizeBytes": 5174
+    },
+    {
+      "path": "extra_chess.go",
+      "sha256": "6c3a4509f443e121e5b052d1318e894d900179c55d4caebe679a698ab06689bf",
+      "sizeBytes": 5703
+    },
+    {
+      "path": "extra_commands.go",
+      "sha256": "69d5a2ee7491e0c3b5f717adb1d1aee0e65054e8f883a53dc0642c9683a894ac",
+      "sizeBytes": 5567
+    },
+    {
+      "path": "extra_images.go",
+      "sha256": "959b941339b327d84c831123d5fb383412d3dfec467d8b63570d1db52ce3b0fa",
+      "sizeBytes": 4052
+    },
+    {
+      "path": "flight_art.go",
+      "sha256": "23e0d1c4003598a27da109aeeced318b1a67572008ec46ec700d0d29c6a9b25b",
+      "sizeBytes": 513
+    },
+    {
+      "path": "flight_chess.go",
+      "sha256": "f1cedbba9ff024a96b6365c763ab2da27df8b361460894f3760a27d9cb16f561",
+      "sizeBytes": 6358
+    },
+    {
+      "path": "flight_images.go",
+      "sha256": "8827872939821b2044fa538ee29d0dd085c9be1e8dcb627c9ec928e78cf52d18",
+      "sizeBytes": 11666
+    },
+    {
+      "path": "flight_route.go",
+      "sha256": "fae7a8deb5c133949df089c415caa213400f77f0be2c2ee032fdbe2c4b5128ee",
+      "sizeBytes": 1723
+    },
+    {
+      "path": "gomoku_access.go",
+      "sha256": "1c32a544bc0333ee086392cf7426339c47352c49f9b0696fb4896ffb15164367",
+      "sizeBytes": 7617
+    },
+    {
+      "path": "gomoku_active.go",
+      "sha256": "7dd051b5dea38aabdaa1a29839fcd28f7d9cc595842a512cf0c919b6b0573c3f",
+      "sizeBytes": 10523
+    },
+    {
+      "path": "gomoku_active_http.go",
+      "sha256": "42e33c0a2bb04df94f49a59b60328938913acdf2a4c9bb7c1bb6771773556bed",
+      "sizeBytes": 8586
+    },
+    {
+      "path": "gomoku_active_log.go",
+      "sha256": "7a003a80f691befc796dd8f3d8f391c0c3ae90218a66c29f628e347aca111990",
+      "sizeBytes": 1207
+    },
+    {
+      "path": "gomoku_board_cache.go",
+      "sha256": "5b67e980310b7682a14acd01276c83a2ab478f4ff72e3855994225a454fd5e2f",
+      "sizeBytes": 1952
+    },
+    {
+      "path": "gomoku_board.go",
+      "sha256": "9b2d75390563013b0436253ad87df5ca6de7e389fde23ca8ca99f30e043a32a8",
+      "sizeBytes": 1852
+    },
+    {
+      "path": "gomoku_buttons.go",
+      "sha256": "9c08b149e38db85894a48dcffe19363f0ba93891851c74d27d94ecda82d46f94",
+      "sizeBytes": 10313
+    },
+    {
+      "path": "gomoku_commands.go",
+      "sha256": "c34bc82106f12bd0ef5edfbd09cc6bcdbf95ad17bb98c4e21d5f8c157a6348e7",
+      "sizeBytes": 16933
+    },
+    {
+      "path": "gomoku_delivery.go",
+      "sha256": "ba934329d1577b31d6a5852c61e7dfe3964954ab9101b568e108071513dfecde",
+      "sizeBytes": 13129
+    },
+    {
+      "path": "gomoku_detail.go",
+      "sha256": "e484729e6e7c074cdd4e22dbe9415b9d8c00ba51cbe97a4c8569437979e6c548",
+      "sizeBytes": 5053
+    },
+    {
+      "path": "gomoku_detail_report.go",
+      "sha256": "15316869c1f32a6592604733e744ede04f2c15261c27b5a0f86aebb62c04d310",
+      "sizeBytes": 8634
+    },
+    {
+      "path": "gomoku_game.go",
+      "sha256": "bdb8b59e22843c54c0280d63aea88b548973df25870aa804e3fd07a3029246d7",
+      "sizeBytes": 19584
+    },
+    {
+      "path": "gomoku_images.go",
+      "sha256": "84cd4caa486cd4216160d40f385cda47b7eae9320c30e60bc0502d9219be0ef6",
+      "sizeBytes": 4428
+    },
+    {
+      "path": "gomoku_lobby.go",
+      "sha256": "aea15d8ed4fc1c7cff45a62b6a6bb84e55d36c6177c6ca0cb7548be0d0e2f286",
+      "sizeBytes": 6183
+    },
+    {
+      "path": "gomoku_members.go",
+      "sha256": "9e8b959e2099cb8e886324bf6120d67166f01f419030096c1a9cb3a201f5544b",
+      "sizeBytes": 2913
+    },
+    {
+      "path": "gomoku_owner.go",
+      "sha256": "7dfdd1879c3778f9ed951c4bc1185fb3a51850f5cfcfef30e4d48bde55ad105a",
+      "sizeBytes": 4303
+    },
+    {
+      "path": "gomoku_reply.go",
+      "sha256": "8eef407e6b8a7f6d331f78159aed01cf945d39756257834041f674f4af0f772d",
+      "sizeBytes": 3686
+    },
+    {
+      "path": "gomoku_resume.go",
+      "sha256": "e14d0568fb7c9962e56f3281626e572dbcaaf4978107e4f93b620321e2e69edf",
+      "sizeBytes": 10921
+    },
+    {
+      "path": "gomoku_save_state.go",
+      "sha256": "2e450d2fed1f57dfee5712c1c98e1e58babeddf5d82dac5536e5f57332790f31",
+      "sizeBytes": 13393
+    },
+    {
+      "path": "gomoku_stats.go",
+      "sha256": "bac145a98c615da5173ab29baa009214e9115352bd8a8adfbe1937d4b6f416a1",
+      "sizeBytes": 5184
+    },
+    {
+      "path": "gomoku_stats_report.go",
+      "sha256": "844bf1810650a67073f5d557117a6ad095315c87ea95392f438bfecf39b0d1f7",
+      "sizeBytes": 4072
+    },
+    {
+      "path": "gomoku_timers.go",
+      "sha256": "7869a1fa11ad0226e5412aaed2981d69acb74db0c3e17a29bc94dafc8f889bbe",
+      "sizeBytes": 9031
+    },
+    {
+      "path": "gomoku_title.go",
+      "sha256": "3e22230960ce22f7448efe37ec94782176d5173eea3f2ca7ec80c21473b7847a",
+      "sizeBytes": 2388
+    },
+    {
+      "path": "gomoku_title_images.go",
+      "sha256": "d7dcf30f40a81d3a4e221ab023297af89814aca80e6fe92491022035bf860dd3",
+      "sizeBytes": 460
+    },
+    {
+      "path": "jungle_assets.go",
+      "sha256": "76081888b4f865a945d59910611c5e974881b28a1796e6a75fe52523b325e5ec",
+      "sizeBytes": 1558
+    },
+    {
+      "path": "jungle_board.go",
+      "sha256": "29df922eba5b2a2a2ff3ceb0eb41755eac26d49c4f71823919f16e017cccdca3",
+      "sizeBytes": 4932
+    },
+    {
+      "path": "jungle_images.go",
+      "sha256": "3ed2ef49298f186806261af25307e6860a642429b39ec0d58f245bad91fffe47",
+      "sizeBytes": 2930
+    },
+    {
+      "path": "market_badges.go",
+      "sha256": "120b826829449f92b94f7869093a6330134eb01b880737d238e14da822d7e025",
+      "sizeBytes": 3628
+    },
+    {
+      "path": "market_finance.go",
+      "sha256": "d5183d180c14090c804e8bd6c12cd16e2556647496e505879f577d50251c37cb",
+      "sizeBytes": 10314
+    },
+    {
+      "path": "market_game.go",
+      "sha256": "00d503fe9efd2f401baf7bca508f1d267833dc957af45359f6298a490c6f4093",
+      "sizeBytes": 13610
+    },
+    {
+      "path": "market_menu.go",
+      "sha256": "f6e7155398f4e973e33730f75e16ec311f201fbc1568bafd4696f230ddf39e9e",
+      "sizeBytes": 2357
+    },
+    {
+      "path": "market_panel.go",
+      "sha256": "0ee87b534178498b4a674758aa777bdcf3d4366e595a48d58492338ee62199a3",
+      "sizeBytes": 17084
+    },
+    {
+      "path": "market_save.go",
+      "sha256": "c95a08ac694e3a57ed6807c81b2857ffc174bca3df5e9087cc076cb3fb6e993a",
+      "sizeBytes": 3189
+    },
+    {
+      "path": "mine_game.go",
+      "sha256": "353681c0edca7963ce0e363a79f342825266d5ef0a4630e8ebfbe3a00b626fda",
+      "sizeBytes": 7757
+    },
+    {
+      "path": "mine_images.go",
+      "sha256": "4726ba211f5ff0b22488d60d4691433ce5e00650e2e1f597bbe74a1db20672bc",
+      "sizeBytes": 4034
+    },
+    {
+      "path": "mine_panel.go",
+      "sha256": "952eb1e18005013d3197b25682f9734bca7a4e6bb4186025271396b27e12f61a",
+      "sizeBytes": 2461
+    },
+    {
+      "path": "plane_badges.go",
+      "sha256": "00ad928c69b0b3c2f716e26472af549629c1789d85151dffda27f6d690bdf128",
+      "sizeBytes": 1256
+    },
+    {
+      "path": "plane_game.go",
+      "sha256": "d13f1266ee4f62c1632bf66bacd533a8947c4da2548c8d7576a31ade45c478ca",
+      "sizeBytes": 10262
+    },
+    {
+      "path": "plane_geometry.go",
+      "sha256": "2d1c902c76e39cbf96e68737076151d10efd84add054a6821e2293a39818d95a",
+      "sizeBytes": 2275
+    },
+    {
+      "path": "plane_images.go",
+      "sha256": "a42a96b78336ea2c61225a093a08ac9a43c9c58317abb318413243952620a006",
+      "sizeBytes": 5192
+    },
+    {
+      "path": "plane_match.go",
+      "sha256": "e5e6231c0e07a765a0da767310e116587c4ba26a1dda4208f9389d08ee73ce6a",
+      "sizeBytes": 11623
+    },
+    {
+      "path": "plane_match_private.go",
+      "sha256": "0b30d00967ba10942ba8b5e7660095208a9f221c7d8748f3f770d03b02f4cb3f",
+      "sizeBytes": 15772
+    },
+    {
+      "path": "plane_match_reminders.go",
+      "sha256": "12fd864ba2d88162fca4b80d48c1567ab02407f562d061b1fc01d1d9e2c9d735",
+      "sizeBytes": 1975
+    },
+    {
+      "path": "plane_match_store.go",
+      "sha256": "e2a8e1339fd81657f8e927712001ebf5ab199e9e8ad9ab597f7bac795823f4e8",
+      "sizeBytes": 5816
+    },
+    {
+      "path": "plane_menus.go",
+      "sha256": "fc959b1ad18513299fe6600f27f20f05f60bc1ccab45231968b92d2a67dfc6bd",
+      "sizeBytes": 5074
+    },
+    {
+      "path": "plane_model.go",
+      "sha256": "7185fd70bd39a72ea86d469f919d2d7e5b0fb23b7779eab6a4f19ffbe75a6429",
+      "sizeBytes": 3403
+    },
+    {
+      "path": "plane_private.go",
+      "sha256": "bae9c8025956c72fba8f43d6f2a6a102e12b24edfa3e79e8a5e90981becfc3d7",
+      "sizeBytes": 6019
+    },
+    {
+      "path": "plugin_main.go",
+      "sha256": "2fa531df39457e8ee172ab134b1c647fc4593d7cb0d7e56ab4e5390161bd0eea",
+      "sizeBytes": 6845
+    },
+    {
+      "path": "settings.go",
+      "sha256": "d0672454e391ea0890fa8304cc93bd11588ffe4c5a5a07367a2349ce25f1b7e0",
+      "sizeBytes": 16885
+    },
+    {
+      "path": "settings_owner.go",
+      "sha256": "3900c813066f8b1646715d6ce7d7c4ee2f8bdf82a02ec390f1f3e2573209664f",
+      "sizeBytes": 5022
+    },
+    {
+      "path": "weiqi_board.go",
+      "sha256": "b348ee3a583d67e8cf8bdb528a36347d10ce9bc1c9ea0dfd0fbbd1dc899370a2",
+      "sizeBytes": 5078
+    },
+    {
+      "path": "weiqi_commands.go",
+      "sha256": "b51962da6313009b93caf2f2dff32bc12080418cb42a7ff6a497ae4acadb6f81",
+      "sizeBytes": 1807
+    },
+    {
+      "path": "weiqi_images.go",
+      "sha256": "58139063bc9b37ea20fdd50fa4ace55b71fab97b1bdcf4057e56271cc92e85e6",
+      "sizeBytes": 1845
+    },
+    {
+      "path": "western_chess.go",
+      "sha256": "1252452b88e64a20217087b5009cf4ae1bd11b0ffc51b9841340ef82b0d49fd3",
+      "sizeBytes": 5699
+    },
+    {
+      "path": "xiangqi_board.go",
+      "sha256": "cc07734249a50682500cf99ffe83e52e16137da0144284eff1c836f8260d108c",
+      "sizeBytes": 4947
+    },
+    {
+      "path": "xiangqi_images.go",
+      "sha256": "1f609fed5ac38bd92750021e235a239901f78df4bae02dfbc848ed4b1640b7de",
+      "sizeBytes": 5347
+    }
+  ],
+  "assets": [
+    {
+      "assetID": "7bb9a167-977f-44c2-865b-44742ad9330e",
+      "path": "assets/7bb9a167-977f-44c2-865b-44742ad9330e/resource.png",
+      "sha256": "ec546e13caf4e249601f0442f65d0702e76dbd2be642410816c515c5ae18df57",
+      "sizeBytes": 23135,
+      "included": true,
+      "name": "走兽棋棋子-象.png",
+      "mimeType": "image/png"
+    },
+    {
+      "assetID": "602aa76f-5e56-458e-bbc9-c671599b378d",
+      "path": "assets/602aa76f-5e56-458e-bbc9-c671599b378d/resource.png",
+      "sha256": "3563a10092b9a1202d482d65f90a4cf268a1744bf61a5046f6edc181baa71192",
+      "sizeBytes": 30290,
+      "included": true,
+      "name": "走兽棋棋子-狮.png",
+      "mimeType": "image/png"
+    },
+    {
+      "assetID": "5d7d6ad1-6797-48fa-932e-046e3182e7c0",
+      "path": "assets/5d7d6ad1-6797-48fa-932e-046e3182e7c0/resource.png",
+      "sha256": "3c1318ad8f6d932e51c63a051cba141d5d0b0ad0a74ac89d684c87b281e5258f",
+      "sizeBytes": 28530,
+      "included": true,
+      "name": "走兽棋棋子-豹.png",
+      "mimeType": "image/png"
+    },
+    {
+      "assetID": "4b8a132f-d48e-4a20-8339-f40a0e14ebb3",
+      "path": "assets/4b8a132f-d48e-4a20-8339-f40a0e14ebb3/resource.png",
+      "sha256": "a127dfe31961105199067fb4528a123b8d319b72092904df4b157d6c3510830d",
+      "sizeBytes": 26040,
+      "included": true,
+      "name": "走兽棋棋子-狼.png",
+      "mimeType": "image/png"
+    },
+    {
+      "assetID": "ddcfbb2d-7a46-4c8b-a850-8ca15ab7eb3d",
+      "path": "assets/ddcfbb2d-7a46-4c8b-a850-8ca15ab7eb3d/resource.png",
+      "sha256": "e33244a199ab53262364c90ddc4e216dafbfb7bf9770f14f4b33bb9dbe397737",
+      "sizeBytes": 24286,
+      "included": true,
+      "name": "走兽棋棋子-狗.png",
+      "mimeType": "image/png"
+    },
+    {
+      "assetID": "9d4d5703-f186-457e-b963-bef0d10f5889",
+      "path": "assets/9d4d5703-f186-457e-b963-bef0d10f5889/resource.png",
+      "sha256": "6d9e03afeeb9765a4831d78dc33fea9cd8e5c67722d245864e93adcf3e3a841c",
+      "sizeBytes": 22884,
+      "included": true,
+      "name": "走兽棋棋子-猫.png",
+      "mimeType": "image/png"
+    },
+    {
+      "assetID": "c3e5f192-bdcd-4940-90f6-d16f64eebd22",
+      "path": "assets/c3e5f192-bdcd-4940-90f6-d16f64eebd22/resource.png",
+      "sha256": "f025019902f6aab025ed902b0f1ded8e5a0f41b911e4f7fc403db7bf931e6875",
+      "sizeBytes": 24641,
+      "included": true,
+      "name": "走兽棋棋子-鼠.png",
+      "mimeType": "image/png"
+    },
+    {
+      "assetID": "6f954e8a-3786-4f9e-a9c2-0380269d7b5c",
+      "path": "assets/6f954e8a-3786-4f9e-a9c2-0380269d7b5c/resource.png",
+      "sha256": "610f633b24d7594561cfc184eff9496e56e87ac9e7fdb5e50fc51de5890852d0",
+      "sizeBytes": 29947,
+      "included": true,
+      "name": "走兽棋棋子-虎.png",
+      "mimeType": "image/png"
+    },
+    {
+      "assetID": "eed555b1-8fda-41a0-8335-49acd49947b1",
+      "path": "assets/eed555b1-8fda-41a0-8335-49acd49947b1/resource.png",
+      "sha256": "536c04c2d3d36a77a7b33891082b4f8f42fc4588670f2d93f5d9b5268dea164b",
+      "sizeBytes": 770682,
+      "included": true,
+      "name": "飞行棋-云端机场底图-20261128-063722-1.png",
+      "mimeType": "image/png"
+    },
+    {
+      "assetID": "548340ea-2993-430f-99f6-7f44a4856335",
+      "path": "assets/548340ea-2993-430f-99f6-7f44a4856335/resource.png",
+      "sha256": "0c78f57011155da83f8a9ef4068affff0bcf7a8c6a03f1ac4f188ff56a6a9df2",
+      "sizeBytes": 674309,
+      "included": true,
+      "name": "饮酒面板-月下酒席.png",
+      "mimeType": "image/png"
+    },
+    {
+      "assetID": "fbb6ec75-eced-4357-bf7a-53fe0d6ec7fa",
+      "path": "assets/fbb6ec75-eced-4357-bf7a-53fe0d6ec7fa/resource.png",
+      "sha256": "18e484986a05a03300562858d4c59e36a29e6881ef4511747d85c0522a660d1d",
+      "sizeBytes": 722465,
+      "included": true,
+      "name": "饮酒面板-举杯无恙.png",
+      "mimeType": "image/png"
+    },
+    {
+      "assetID": "b4a18b2c-d497-43ea-9589-e84b4b9d7a71",
+      "path": "assets/b4a18b2c-d497-43ea-9589-e84b4b9d7a71/resource.png",
+      "sha256": "ff218e1ef58bbe6fd870b80a9d3a1e3d7c4b7b6b0b7155ba8b367099877253a3",
+      "sizeBytes": 661018,
+      "included": true,
+      "name": "饮酒面板-灯下续盏.png",
+      "mimeType": "image/png"
+    },
+    {
+      "assetID": "3fa17457-2873-4b1a-b5ff-cabc1029c23c",
+      "path": "assets/3fa17457-2873-4b1a-b5ff-cabc1029c23c/resource.png",
+      "sha256": "38200ce960a50e574cd83a4d1c00548b75a5a1ed04bf670c58c7f16e8e2a43f7",
+      "sizeBytes": 620435,
+      "included": true,
+      "name": "饮酒面板-落盏散席.png",
+      "mimeType": "image/png"
+    },
+    {
+      "assetID": "80936084-4e91-4283-88fd-4c35a4db133f",
+      "path": "assets/80936084-4e91-4283-88fd-4c35a4db133f/resource.jpeg",
+      "sha256": "41001f6a16baf499d2a6cd2d95adc20ea18b3a892e4f868c07567c0a51e9282a",
+      "sizeBytes": 156914,
+      "included": true,
+      "name": "大富翁-崇仁坊市-700.jpeg",
+      "mimeType": "image/jpeg"
+    },
+    {
+      "assetID": "875b1321-bd59-4b3c-92de-7ed5a532120f",
+      "path": "assets/875b1321-bd59-4b3c-92de-7ed5a532120f/resource.png",
+      "sha256": "a4465721419f9c9dd9d16ad33b6d71384b5268b47f304fca796a286a121901a6",
+      "sizeBytes": 752194,
+      "included": true,
+      "name": "飞机头-青岚云海-20261129-084317-1.png",
+      "mimeType": "image/png"
+    },
+    {
+      "assetID": "2c631659-7a10-455f-bf13-0421c821cfbe",
+      "path": "assets/2c631659-7a10-455f-bf13-0421c821cfbe/resource.png",
+      "sha256": "930f093323787f292bc97cdfeb4bd40e2a04be45608722d57ce9b277c4afc779",
+      "sizeBytes": 742635,
+      "included": true,
+      "name": "扫雷-松影石庭-20261129-090142-1.png",
+      "mimeType": "image/png"
+    },
+    {
+      "assetID": "2e0be09c-d1d5-4c53-a0dd-11e2981e6add",
+      "path": "assets/2e0be09c-d1d5-4c53-a0dd-11e2981e6add/resource.png",
+      "sha256": "a3a5f0c61064263fe1a33ddc240c6eb59dab79d80e79f7b88e74b15584204466",
+      "sizeBytes": 829694,
+      "included": true,
+      "name": "数字炸弹-朱金数机关-20261130-084123-1.png",
+      "mimeType": "image/png"
+    }
+  ],
+  "supportLibraries": {
+    "locked": [
+      {
+        "module": "github.com/disintegration/imaging",
+        "version": "v1.6.2"
+      },
+      {
+        "module": "github.com/fogleman/gg",
+        "version": "v1.3.0"
+      },
+      {
+        "module": "go.etcd.io/bbolt",
+        "version": "v1.5.0"
+      },
+      {
+        "module": "golang.org/x/image",
+        "version": "v0.48.0"
+      }
+    ],
+    "modules": [
+      {
+        "path": "github.com/aclements/go-moremath",
+        "version": "v0.0.0-20210112150236-f10218a38794",
+        "modHash": "h1:7e+I0LQFUI9AXWxOfsQROs9xPhoJtbsyWcjJqDd4KPY="
+      },
+      {
+        "path": "github.com/cpuguy83/go-md2man/v2",
+        "version": "v2.0.6",
+        "modHash": "h1:oOW0eioCTA6cOiMLiUPZOpcVxMig6NIQQ7OS05n1F4g="
+      },
+      {
+        "path": "github.com/davecgh/go-spew",
+        "version": "v1.1.1",
+        "zipHash": "h1:vj9j/u1bqnvCEfJOwUhtlOARqs3+rkHYY13jYWTU97c=",
+        "modHash": "h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38="
+      },
+      {
+        "path": "github.com/disintegration/imaging",
+        "version": "v1.6.2",
+        "zipHash": "h1:w1LecBlG2Lnp8B3jk5zSuNqd7b4DXhcjwek1ei82L+c=",
+        "modHash": "h1:44/5580QXChDfwIclfc/PCwrr44amcmDAg8hxG0Ewe4="
+      },
+      {
+        "path": "github.com/fogleman/gg",
+        "version": "v1.3.0",
+        "zipHash": "h1:/7zJX8F6AaYQc57WQCyN9cAIz+4bCJGO9B+dyW29am8=",
+        "modHash": "h1:R/bRT+9gY/C5z7JzPU0zXsXHKM4/ayA+zqcVNZzPa1k="
+      },
+      {
+        "path": "github.com/golang/freetype",
+        "version": "v0.0.0-20170609003504-e2365dfdc4a0",
+        "zipHash": "h1:DACJavvAHhabrF08vX0COfcOBJRhZ8lUbR+ZWIs0Y5g=",
+        "modHash": "h1:E/TSTwGwJL78qG/PmXZO1EjYhfJinVAhrmmHX6Z8B9k="
+      },
+      {
+        "path": "github.com/inconshreveable/mousetrap",
+        "version": "v1.1.0",
+        "zipHash": "h1:wN+x4NVGpMsO7ErUn/mUI3vEoE6Jt13X2s0bqwp9tc8=",
+        "modHash": "h1:vpF70FUmC8bwa3OWnCshd2FqLfsEA9PFc4w1p2J65bw="
+      },
+      {
+        "path": "github.com/pmezard/go-difflib",
+        "version": "v1.0.0",
+        "zipHash": "h1:4DBwDE0NGyQoBHbLQYPwSUPoCMWR5BEzIk/f1lZbAQM=",
+        "modHash": "h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4="
+      },
+      {
+        "path": "github.com/russross/blackfriday/v2",
+        "version": "v2.1.0",
+        "modHash": "h1:+Rmxgy9KzJVeS9/2gXHxylqXiyQDYRxCVz55jmeOWTM="
+      },
+      {
+        "path": "github.com/spf13/cobra",
+        "version": "v1.10.2",
+        "zipHash": "h1:DMTTonx5m65Ic0GOoRY2c16WCbHxOOw6xxezuLaBpcU=",
+        "modHash": "h1:7C1pvHqHw5A4vrJfjNwvOdzYu0Gml16OCs2GRiTUUS4="
+      },
+      {
+        "path": "github.com/spf13/pflag",
+        "version": "v1.0.9",
+        "modHash": "h1:McXfInJRrz4CZXVZOBLb0bTZqETkiAhM9Iw0y3An2Bg="
+      },
+      {
+        "path": "github.com/spf13/pflag",
+        "version": "v1.0.10",
+        "zipHash": "h1:4EBh2KAYBwaONj6b2Ye1GiHfwjqyROoF4RwYO+vPwFk=",
+        "modHash": "h1:McXfInJRrz4CZXVZOBLb0bTZqETkiAhM9Iw0y3An2Bg="
+      },
+      {
+        "path": "github.com/stretchr/objx",
+        "version": "v0.5.2",
+        "modHash": "h1:FRsXN1f5AsAjCGJKqEizvkpNtU+EGNCLh3NxZ/8L+MA="
+      },
+      {
+        "path": "github.com/stretchr/testify",
+        "version": "v1.11.1",
+        "zipHash": "h1:7s2iGBzp5EwR7/aIZr8ao5+dra3wiQyKjjFuvgVKu7U=",
+        "modHash": "h1:wZwfW3scLgRK+23gO65QZefKpKQRnfz6sD981Nm4B6U="
+      },
+      {
+        "path": "go.etcd.io/bbolt",
+        "version": "v1.5.0",
+        "zipHash": "h1:S7GAl7Fxv12yohbwFfIbQCGDWbQbtDGPET4P/bD4lxU=",
+        "modHash": "h1:mkltfYE5aUHQxUct9N9V+Kp7aSjFqjgrhcXIS70Lrdk="
+      },
+      {
+        "path": "go.etcd.io/gofail",
+        "version": "v0.2.0",
+        "zipHash": "h1:p19drv16FKK345a09a1iubchlw/vmRuksmRzgBIGjcA=",
+        "modHash": "h1:nL3ILMGfkXTekKI3clMBNazKnjUZjYLKmBHzsVAnC1o="
+      },
+      {
+        "path": "go.yaml.in/yaml/v3",
+        "version": "v3.0.4",
+        "modHash": "h1:DhzuOOF2ATzADvBadXxruRBLzYTpT36CKvDb3+aBEFg="
+      },
+      {
+        "path": "golang.org/x/image",
+        "version": "v0.0.0-20191009234506-e7c1f5e7dbb8",
+        "zipHash": "h1:hVwzHzIUGRjiF7EcUjqNxk3NCfkPxbDKRdnNE1Rpg0U=",
+        "modHash": "h1:FeLwcggjj3mMvU+oOTbSwawSJRM1uh48EjtB4UJZlP0="
+      },
+      {
+        "path": "golang.org/x/image",
+        "version": "v0.48.0",
+        "zipHash": "h1:1AvuPcuoOTJpA7s4VZ5umrb90T3So0rkB/bSGmxkxik=",
+        "modHash": "h1:mmtg64iqJKGqEgy+r13dfybl85tmxUd2lMnmaiSdWYY="
+      },
+      {
+        "path": "golang.org/x/mod",
+        "version": "v0.17.0",
+        "modHash": "h1:hTbmBsO62+eylJbnUtE2MGJUyE7QWk4xUqPFrRgJ+7c="
+      },
+      {
+        "path": "golang.org/x/mod",
+        "version": "v0.27.0",
+        "modHash": "h1:rWI627Fq0DEoudcK+MBkNkCe0EetEaDSwJJkCcjpazc="
+      },
+      {
+        "path": "golang.org/x/mod",
+        "version": "v0.42.0",
+        "modHash": "h1:u5fzIrRInkL8MaO1cbRkUHT64v303YIT5KEqpNr7jRs="
+      },
+      {
+        "path": "golang.org/x/perf",
+        "version": "v0.0.0-20250813145418-2f7363a06fe1",
+        "modHash": "h1:rjfRjhHXb3XNVh/9i5Jr2tXoTd0vOlZN5rzsM8cQE6k="
+      },
+      {
+        "path": "golang.org/x/sync",
+        "version": "v0.11.0",
+        "modHash": "h1:Czt+wKu1gCyEFDUtn0jG5QVvpJ6rzVqr5aXyt9drQfk="
+      },
+      {
+        "path": "golang.org/x/sync",
+        "version": "v0.20.0",
+        "zipHash": "h1:e0PTpb7pjO8GAtTs2dQ6jYa5BWYlMuX047Dco/pItO4=",
+        "modHash": "h1:9xrNwdLfx4jkKbNva9FpL6vEN7evnE43NNNJQ2LF3+0="
+      },
+      {
+        "path": "golang.org/x/sync",
+        "version": "v0.25.0",
+        "modHash": "h1:sUUOizhqBxiL6pEWpqNLUiaJn1ShEbZ6BBqskPbjZm0="
+      },
+      {
+        "path": "golang.org/x/sys",
+        "version": "v0.45.0",
+        "zipHash": "h1:dO4czNzziLiiXplLQgBCEpCvXQ3dnkn0SdaZSYdQ+FY=",
+        "modHash": "h1:4GL1E5IUh+htKOUEOaiffhrAeqysfVGipDYzABqnCmw="
+      },
+      {
+        "path": "golang.org/x/sys",
+        "version": "v0.50.0",
+        "zipHash": "h1:dkKZEFTEKaLr1sjhs0WiKqoi8Jj5nHbS3Njmx1UoMJs=",
+        "modHash": "h1:hNLxWAXmnKAxqDtdwIYC4bM9oQPEecfsnNMuSxOs3og="
+      },
+      {
+        "path": "golang.org/x/text",
+        "version": "v0.3.0",
+        "modHash": "h1:NqM8EUOU14njkJ3fqMW+pc6Ldnwhi/IjpwHt7yyuwOQ="
+      },
+      {
+        "path": "golang.org/x/text",
+        "version": "v0.44.0",
+        "zipHash": "h1:YItdp/mQNGnsmrgpcdA5yQ3bnRxCfo/Tj/iByGW9GGo=",
+        "modHash": "h1:S4FR1waQ9LbjQTls97SyRjDaUUVkaM+cXwwuG/G+MwY="
+      },
+      {
+        "path": "golang.org/x/tools",
+        "version": "v0.21.1-0.20240508182429-e35e4ccd0d2d",
+        "modHash": "h1:aiJjzUbINMkxbQROHiO6hDPo2LHcIPhhQsa9DLh0yGk="
+      },
+      {
+        "path": "golang.org/x/tools",
+        "version": "v0.36.0",
+        "modHash": "h1:WBDiHKJK8YgLHlcQPYQzNCkUxUypCaa5ZegCVutKm+s="
+      },
+      {
+        "path": "golang.org/x/tools",
+        "version": "v0.52.0",
+        "modHash": "h1:ItcP5UNaVGG+Yc4eIYmaFLNJ4soEopkx5Y2d4lcEurs="
+      },
+      {
+        "path": "gopkg.in/check.v1",
+        "version": "v0.0.0-20161208181325-20d25e280405",
+        "modHash": "h1:Co6ibVJAznAaIkqp8huTwlJQCZ016jof/cbN4VW5Yz0="
+      },
+      {
+        "path": "gopkg.in/yaml.v3",
+        "version": "v3.0.1",
+        "zipHash": "h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=",
+        "modHash": "h1:K4uyk7z7BCEPqu6E+C64Yfv1cQ7kz7rIZviUmN+EgEM="
+      }
+    ],
+    "modulesIncluded": true
+  },
+  "memoryFile": ".beecraft/memory.md"
+}
